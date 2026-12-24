@@ -1,3 +1,4 @@
+
 name: Build Classroom Sathi Android APK
 
 on:
@@ -5,6 +6,9 @@ on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -14,8 +18,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract app source
-        run: unzip -o Classroom_Sathi_Website_Navigation_Fix.zip
+      - name: Extract updated app source
+        run: |
+          unzip -o Classroom_Sathi_All_Classes_App_Source.zip -d .
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -28,22 +33,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Install dependencies
-        working-directory: classroom_sathi_app
         run: npm install
 
       - name: Create Android project
-        working-directory: classroom_sathi_app
         run: npx cap add android
 
       - name: Sync Android project
-        working-directory: classroom_sathi_app
         run: npx cap sync android
 
       - name: Build APK
-        working-directory: classroom_sathi_app
+        working-directory: android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -51,4 +58,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Classroom-Sathi-APK
-          path: classroom_sathi_app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
